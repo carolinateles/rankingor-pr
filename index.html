@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranking Orçamentário Paraná - Portal Unificado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@tailwindcss/typography@0.5.x/dist/typography.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts: Poppins e Lato -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Cores oficiais do Governo do Paraná */
+        .bg-gov-blue { background-color: #003366; }
+        .text-gov-blue { color: #003366; }
+        .border-gov-blue { border-color: #003366; }
+        .hover\:bg-gov-blue-dark:hover { background-color: #002244; }
+
+        .bg-gov-green { background-color: #009933; }
+        .text-gov-green { color: #009933; }
+        
+        /* Cor dourada ajustada para melhor visibilidade */
+        .text-gov-gold { color: #DAA520; } /* Alterado de #FFCC00 para #DAA520 */
+        .bg-gov-gold { background-color: #DAA520; } /* Alterado de #FFCC00 para #DAA520 */
+
+        /* Estilos base e fontes */
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #f4f7f6; /* Um cinza muito claro para o fundo */
+            color: #374151; /* Default text-gray-800 */
+        }
+        h1, h2, h3, h4, h5, h6, .font-poppins {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        /* Estilo das abas do Painel de Resultados */
+        .dashboard-tab-button {
+            transition: all 0.3s ease-in-out;
+            position: relative;
+            border-bottom: 4px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .dashboard-tab-button.active {
+            border-bottom-color: #003366; /* Azul do Paraná */
+            color: #003366;
+            font-weight: 700;
+        }
+        .dashboard-tab-button:not(.active):hover {
+            color: #003366;
+            border-bottom-color: #d1d5db;
+        }
+
+        /* Estilo das abas do Infográfico da Resolução */
+        .res-tab-button {
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #4b515b; /* text-gray-600 */
+        }
+        .res-tab-button.active {
+            border-color: #009933; /* border-gov-green */
+            color: #009933; /* text-gov-green */
+        }
+
+        /* Estilos de gráficos */
+        .dashboard-chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 250px;
+            height: 250px;
+            margin: auto;
+        }
+        .radar-chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos específicos do infográfico da Resolução */
+        .res-section-icon {
+            font-size: 3rem;
+            color: #009933; /* text-gov-green */
+            margin-bottom: 1rem;
+        }
+        .full-resolution-text h1, .full-resolution-text h2, .full-resolution-text h3 {
+            font-weight: bold;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .full-resolution-text h1 { font-size: 2.25rem; }
+        .full-resolution-text h2 { font-size: 1.75rem; }
+        .full-resolution-text h3 { font-size: 1.25rem; }
+        .full-resolution-text p {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        .full-resolution-text ul {
+            list-style-type: disc;
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-8">
+
+    <!-- Container Principal de Páginas -->
+    <div id="app-container" class="max-w-7xl mx-auto bg-white shadow-2xl rounded-xl overflow-hidden">
+        
+        <!-- Página Inicial (Intro) -->
+        <div id="intro-page" class="page-content bg-gray-100 p-8 md:p-12 text-center">
+            <header class="bg-gov-blue text-white rounded-lg shadow-lg p-8 md:p-12 mb-12 text-center">
+                <h1 class="text-3xl md:text-5xl font-bold">Ranking Orçamentário de Competitividade</h1>
+                <p class="mt-2 text-lg text-gray-300">Análise dos Pilares de Gestão Fiscal do Estado do Paraná</p>
+            </header>
+
+            <main>
+                <!-- Seção dos 4 Pilares -->
+                <section id="pilares" class="mb-16">
+                    <h2 class="text-2xl md:text-3xl font-bold text-gov-blue mb-8 text-center">Os 4 Pilares da Competitividade</h2>
+                    
+                    <!-- Grid de Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        
+                        <!-- Card 1: Execução Orçamentária -->
+                        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col items-center text-center">
+                            <div class="bg-gov-green/10 p-4 rounded-full mb-4">
+                                <!-- Ícone: Gráfico de Barras -->
+                                <svg class="w-10 h-10 text-gov-green" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-gov-blue mb-2">Execução Orçamentária</h3>
+                            <p class="text-gray-600">Análise da aplicação eficiente dos recursos públicos conforme o planeado.</p>
+                        </div>
+
+                        <!-- Card 2: Créditos Adicionais -->
+                        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col items-center text-center">
+                            <div class="bg-gov-green/10 p-4 rounded-full mb-4">
+                                <!-- Ícone: Sinal de Mais -->
+                                <svg class="w-10 h-10 text-gov-green" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-gov-blue mb-2">Créditos Adicionais</h3>
+                            <p class="text-gray-600">Transparência e justificação na alocação de recursos extra-orçamentais.</p>
+                        </div>
+
+                        <!-- Card 3: Passivos -->
+                        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col items-center text-center">
+                            <div class="bg-gov-green/10 p-4 rounded-full mb-4">
+                                <!-- Ícone: Histórico -->
+                                <svg class="w-10 h-10 text-gov-green" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-gov-blue mb-2">Passivos</h3>
+                            <p class="text-gray-600">Gestão responsável das obrigações financeiras e dívidas do estado.</p>
+                        </div>
+                        
+                        <!-- Card 4: Sustentabilidade Fiscal -->
+                        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col items-center text-center">
+                            <div class="bg-gov-green/10 p-4 rounded-full mb-4">
+                                <!-- Ícone: Balança -->
+                                <svg class="w-10 h-10 text-gov-green" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0 0 12 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c-1.472 0-2.882.265-4.185.75M12 15.75c-1.472 0-2.882.265-4.185.75M5.25 4.97A48.416 48.416 0 0 1 12 4.5c2.291 0 4.545.16 6.75.47m-13.5 0c1.472 0 2.882.265 4.185.75M12 15.75c1.472 0 2.882.265 4.185.75" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-gov-blue mb-2">Sustentabilidade Fiscal</h3>
+                            <p class="text-gray-600">Equilíbrio de longo prazo entre receitas e despesas para garantir a saúde financeira.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Seção de Reconhecimento e Ação -->
+                <section id="reconhecimento" class="mt-16 bg-white rounded-lg shadow-lg p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="flex items-center gap-6">
+                        <!-- Ícone: Troféu -->
+                        <svg class="w-16 h-16 text-gov-gold hidden md:block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9a9 9 0 1 0 9 0Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 5.25a.75.75 0 0 0-1.5 0v2.25H9a.75.75 0 0 0 0 1.5h2.25V12a.75.75 0 0 0 1.5 0V9h2.25a.75.75 0 0 0 0-1.5H12.75V5.25Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 18.75a3 3 0 0 0-3-3H12a3 3 0 0 0-3 3" />
+                        </svg>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gov-blue">Reconhecimento Nacional</h2>
+                            <p class="text-gray-700 mt-1">O Paraná destaca-se pela sua gestão fiscal sólida e transparente, servindo de modelo para o país.</p>
+                        </div>
+                    </div>
+                    <!-- Botão de Ação -->
+                    <button onclick="showMainPage('dashboard-page')" class="bg-gov-blue text-white font-bold py-3 px-8 rounded-lg shadow-md hover:bg-gov-blue-dark transition-colors duration-300 whitespace-nowrap mt-4 md:mt-0">
+                        Acesse o Painel
+                    </button>
+                </section>
+            </main>
+
+            <!-- Rodapé -->
+            <footer class="text-center mt-16 text-gray-500">
+                <p>&copy; 2024 Governo do Estado do Paraná. Todos os direitos reservados.</p>
+            </footer>
+        </div>
+
+        <!-- Painel de Resultados (Dashboard) -->
+        <div id="dashboard-page" class="page-content hidden">
+            <!-- Cabeçalho Padronizado -->
+            <header class="bg-gov-blue text-white p-6 md:p-8 flex flex-col md:flex-row justify-between items-center">
+                <div>
+                    <h1 class="text-3xl sm:text-4xl font-bold">Painel de Resultados</h1>
+                    <p class="text-lg text-gray-300 mt-1">Ranking Orçamentário de Competitividade do Paraná</p>
+                </div>
+                <button onclick="showMainPage('intro-page')" class="mt-4 md:mt-0 inline-flex items-center bg-white/10 text-white font-bold py-2 px-5 rounded-lg hover:bg-white/20 transition-colors duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+                    </svg>
+                    Voltar ao Início
+                </button>
+            </header>
+
+            <!-- Navegação por Abas do Dashboard -->
+            <div id="dashboard-tabs-container" class="flex flex-wrap sm:flex-nowrap justify-center sm:justify-start border-b border-gray-200 px-4 sm:px-8 bg-white">
+                <button class="dashboard-tab-button py-4 px-4 md:px-6 text-sm md:text-base font-semibold text-gray-600" data-tab-id="overview">Visão Geral</button>
+                <button class="dashboard-tab-button py-4 px-4 md:px-6 text-sm md:text-base font-semibold text-gray-600" data-tab-id="metodologia">Metodologia</button>
+                <button class="dashboard-tab-button py-4 px-4 md:px-6 text-sm md:text-base font-semibold text-gray-600" data-tab-id="ranking">Ranking</button>
+            </div>
+
+            <div id="dashboard-content-container" class="p-6 md:p-8 bg-gray-50 rounded-b-xl min-h-[60vh]">
+                <!-- O conteúdo das abas do dashboard será renderizado aqui pelo JavaScript -->
+            </div>
+        </div>
+
+        <!-- Infográfico da Resolução -->
+        <div id="resolucao-page" class="page-content hidden">
+            <header class="bg-gov-blue text-white rounded-b-lg shadow-md">
+                <div class="container mx-auto px-6 py-12 text-center">
+                    <h1 class="text-4xl md:text-6xl font-bold leading-tight">
+                        Resolução do Ranking de Execução Orçamentária
+                    </h1>
+                    <p class="mt-2 text-xl md:text-2xl font-semibold text-gray-300">Estado do Paraná - Resolução Nº XX/2025 - SEFA</p>
+                    <p class="mt-2 text-lg text-gray-300 max-w-3xl mx-auto">
+                        Cria o Ranking de Competitividade de Gestão na Execução Orçamentária e estabelece o índice de Gestão na Execução Orçamentária, com vistas a aprimorar a qualidade da gestão orçamentária.
+                    </p>
+                    <button onclick="showMainPage('dashboard-page')" class="mt-8 inline-flex items-center bg-white/10 text-white font-bold py-2 px-5 rounded-lg hover:bg-white/20 transition-colors duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+                        </svg>
+                        Voltar ao Painel
+                    </button>
+                </div>
+            </header>
+
+            <main class="container mx-auto px-6 py-16">
+                <div class="flex justify-center border-b border-gray-200 mb-8">
+                    <button id="res-tabInfografico" class="res-tab-button active">Resumo</button>
+                    <button id="res-tabResolucao" class="res-tab-button">Resolução Completa</button>
+                </div>
+
+                <div id="res-contentInfografico" class="res-tab-content active">
+                    <section id="objetivos" class="mb-16">
+                        <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Objetivos da Resolução (Art. 2º)</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">📈</p>
+                                <h3 class="font-bold text-gov-blue text-lg mb-2">Ampliar Efetividade</h3>
+                                <p class="text-sm text-gray-600">Ampliar a efetividade da execução da Lei Orçamentária Anual.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">✅</p>
+                                <h3 class="font-bold text-gov-green text-lg mb-2">Promover Gestão Correta</h3>
+                                <p class="text-sm text-gray-600">Promover a correta gestão dos recursos públicos, alinhada às prioridades governamentais.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">🤝</p>
+                                <h3 class="font-bold text-gov-gold text-lg mb-2">Incentivar Cumprimento</h3>
+                                <p class="text-sm text-gray-600">Incentivar o cumprimento dos compromissos assumidos no Plano Plurianual e metas fiscais.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">💡</p>
+                                <h3 class="font-bold text-gov-blue text-lg mb-2">Estimular Boas Práticas</h3>
+                                <p class="text-sm text-gray-600">Estimular práticas de gestão orçamentária responsável, eficiente e transparente.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-16 border-gray-200">
+
+                    <section id="agrupamentos" class="mb-16">
+                        <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Agrupamento das Unidades Orçamentárias (Art. 5º)</h2>
+                        <p class="mt-4 text-center max-w-4xl mx-auto text-gray-600 mb-8">
+                            Para análises proporcionais e comparações justas, as unidades são avaliadas conforme seu porte orçamentário e vinculação administrativa.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="bg-white p-5 rounded-lg shadow-md border border-gray-200 text-center">
+                                <p class="res-section-icon text-4xl">🏢</p>
+                                <h3 class="font-bold text-gov-blue text-lg">Grupo I – Grande Porte</h3>
+                                <p class="text-sm text-gray-600">Orçamento anual superior a R$ [valor de referência].</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-lg shadow-md border border-gray-200 text-center">
+                                <p class="res-section-icon text-4xl">💼</p>
+                                <h3 class="font-bold text-gov-green text-lg">Grupo II – Médio Porte</h3>
+                                <p class="text-sm text-gray-600">Orçamento anual entre R$ [mínimo] e R$ [máximo].</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-lg shadow-md border border-gray-200 text-center">
+                                <p class="res-section-icon text-4xl">🌱</p>
+                                <h3 class="font-bold text-gov-gold text-lg">Grupo III – Pequeno Porte</h3>
+                                <p class="text-sm text-gray-600">Orçamento anual inferior a R$ [valor de referência].</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-lg shadow-md border border-gray-200 text-center">
+                                <p class="res-section-icon text-4xl">🔗</p>
+                                <h3 class="font-bold text-gov-blue text-lg">Grupo IV - Adm. Indireta Dependente</h3>
+                                <p class="text-sm text-gray-600">Entidades dependentes de recursos do Tesouro Estadual.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-16 border-gray-200">
+
+                    <section id="eixos-indicadores" class="mb-16">
+                        <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Eixos de Análise e Indicadores (Art. 6º)</h2>
+                        <p class="mt-4 text-center max-w-4xl mx-auto text-gray-600 mb-8">
+                            Os indicadores são organizados em quatro eixos principais, cada um avaliando diferentes dimensões da gestão orçamentária.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                                <h3 class="font-bold text-gov-blue text-xl mb-4">Eixo I: Execução Orçamentária</h3>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                    <li>Empenho sobre Dotação Atualizada</li>
+                                    <li>Liquidação sobre Dotação Atualizada</li>
+                                    <li>Liquidação sobre Empenhos</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                                <h3 class="font-bold text-gov-green text-xl mb-4">Eixo II: Créditos Adicionais</h3>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                    <li>Expansão Orçamentária</li>
+                                    <li>Execução do Superávit Concedido</li>
+                                    <li>Evitabilidade na Liberação de Créditos com Superávit</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                                <h3 class="font-bold text-gov-gold text-xl mb-4">Eixo III: Passivos de Exercícios Anteriores</h3>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                    <li>Inscrição em Restos a Pagar</li>
+                                    <li>Cancelamento de Restos a Pagar</li>
+                                    <li>Pagamento dos Restos a Pagar</li>
+                                    <li>Impacto de Despesas de Exercícios Anteriores</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                                <h3 class="font-bold text-gov-blue text-xl mb-4">Eixo IV: Sustentabilidade Fiscal e Estratégica</h3>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                    <li>Pressão sobre Tesouro (Fontes Substituídas)</li>
+                                    <li>Conformidade com o LME Finalístico</li>
+                                    <li>Remanejamento Interno Sem Acréscimo orçamentário</li>
+                                    <li>Execução Estratégica de Recursos Próprios e Vinculados</li>
+                                    <li>Independência Financeira</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="mt-8 text-center text-sm text-gray-500">
+                            Fórmulas de cálculo, critérios de apuração, metas e parâmetros de excelência serão definidos em normas complementares da Diretoria de Orçamento Estadual (Art. 6º, §2º).
+                        </p>
+                    </section>
+
+                    <hr class="my-16 border-gray-200">
+
+                    <section id="metodologia-calculo" class="mb-16">
+                        <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Metodologia de Cálculo da Pontuação (Seção III)</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">🔢</p>
+                                <h3 class="font-bold text-gov-blue text-lg mb-2">Pontuação por Indicador (Art. 8º)</h3>
+                                <p class="text-sm text-gray-600">Cada indicador terá pontuação variável de **0 a 5 pontos**, atribuída conforme o desempenho proporcional da Unidade Orçamentária.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">➕</p>
+                                <h3 class="font-bold text-gov-green text-lg mb-2">Pontuação por Eixo (Art. 9º)</h3>
+                                <p class="text-sm text-gray-600">Cada eixo temático terá pontuação máxima de **25 pontos**, calculada pela soma das notas dos respectivos indicadores.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">🗓️</p>
+                                <h3 class="font-bold text-gov-gold text-lg mb-2">Nota Bimestral (Art. 10º)</h3>
+                                <p class="text-sm text-gray-600">A nota bimestral será expressa na escala de **0 a 100 pontos**, definida pela soma dos resultados dos Eixos Temáticos.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">⚖️</p>
+                                <h3 class="font-bold text-gov-blue text-lg mb-2">Pontuação Final Ponderada (Art. 11º)</h3>
+                                <p class="text-sm text-gray-600">A pontuação final (0 a 100 pontos) será a média ponderada dos eixos ao longo dos seis bimestres, com fatores de ponderação: 1º e 6º bimestres (**1.0**); 2º e 3º bimestres (**1.5**); 4º e 5º bimestres (**2.5**).</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">🔄</p>
+                                <h3 class="font-bold text-gov-green text-lg mb-2">Fase de Recurso (Art. 12º)</h3>
+                                <p class="text-sm text-gray-600">A nota final poderá ser objeto de recurso, com justificativa fundamentada, protocolado em até **5 dias úteis** da divulgação do resultado preliminar.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-16 border-gray-200">
+
+                    <section id="divulgacao-premiacao" class="mb-16">
+                        <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Divulgação e Reconhecimento (Seção IV)</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gov-green">
+                                <h3 class="font-bold text-gov-blue text-xl mb-4 text-center">Níveis de Desempenho (Art. 13º)</h3>
+                                <p class="text-sm text-center text-gray-600 mb-4">A nota dos órgãos será classificada para fins de acompanhamento:</p>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                    <li>**Superior:** Desempenho de altíssima qualidade, superando expectativas.</li>
+                                    <li>**Suficiente:** Indica um desempenho sólido, atendendo às expectativas com consistência e qualidade acima da média.</li>
+                                    <li>**Satisfatório com Riscos:** Atendimento essencial, mas com fragilidades ou inconsistências que demandam acompanhamento e ajustes.</li>
+                                    <li>**Crítico:** Desempenho significativamente abaixo do esperado, exigindo atenção imediata para correções ou ações de melhoria.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gov-green">
+                                <h3 class="font-bold text-gov-green text-xl mb-4 text-center">Premiação e Desclassificação (Art. 14º, 17º)</h3>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                    <li>**Campeão/Vencedor/Topzera:** Órgão com a maior nota final em cada agrupamento.</li>
+                                    <li>**Desclassificação:** Órgãos com Unidades Orçamentárias entre as duas piores colocações do grupo serão automaticamente desclassificados.</li>
+                                    <li>**Reconhecimento:** Certificados de desempenho, divulgação pública dos resultados e preferência em alocação de cotas orçamentárias adicionais.</li>
+                                    <li>**Capacitação Obrigatória:** Para núcleos fazendários setoriais com desempenho classificado como ruim (Art. 18º).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="my-16 border-gray-200">
+
+                    <section id="competencias" class="mb-16">
+                        <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Competências (Capítulo III)</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">👥</p>
+                                <h3 class="font-bold text-gov-blue text-lg mb-2">Núcleo Fazendário Setorial – NFS (Art. 19)</h3>
+                                <ul class="text-sm text-gray-600 list-disc list-inside text-left">
+                                    <li>Acompanhar a execução orçamentária.</li>
+                                    <li>Assessorar o Ordenador de Despesas.</li>
+                                    <li>Propor medidas corretivas.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">👨‍💼</p>
+                                <h3 class="font-bold text-gov-green text-lg mb-2">Ordenador de Despesas (Art. 20)</h3>
+                                <ul class="text-sm text-gray-600 list-disc list-inside text-left">
+                                    <li>Assegurar a correta execução do orçamento, em conformidade com as normas vigentes;</li>
+                                    <li>Atuar para o cumprimento dos indicadores.</li>
+                                    <li>Responsabilizar-se pela gestão fiscal eficiente.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200 text-center">
+                                <p class="res-section-icon">🏛️</p>
+                                <h3 class="font-bold text-gov-gold text-lg mb-2">Diretoria de Orçamento Estadual – DOE (Art. 21)</h3>
+                                <ul class="text-sm text-gray-600 list-disc list-inside text-left">
+                                    <li>Definir parâmetros de mensuração.</li>
+                                    <li>Monitorar, consolidar e divulgar resultados.</li>
+                                    <li>Propor ações corretivas e orientações.</li>
+                                    <li>Promover publicação anual de relatórios.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                    <div class="text-center mt-12">
+                        <button id="consultarResolucaoBtn" class="bg-gov-blue text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gov-blue-dark transition-colors duration-300 transform hover:scale-105">
+                            Consultar Resolução na Íntegra
+                        </button>
+                    </div>
+                </div>
+
+                <div id="res-contentResolucao" class="res-tab-content bg-white p-8 rounded-lg shadow-lg border border-gray-200">
+                    <div class="full-resolution-text text-gray-800">
+                        <h1 class="text-3xl">RESOLUÇÃO Nº XX/2025 - SE FA, DE XX DE XXX DE 2025</h1>
+                        <p class="mb-4">Cria o Ranking de Competitividade de Gestão na Execução Orçamentária e estabelece o índice de Gestão na Execução Orçamentária, composto por indicadores para acompanhamento, monitoramento e avaliação da execução orçamentária das Unidades Orçamentárias do Poder Executivo do Estado do Paraná, com vistas a aprimorar a qualidade da gestão orçamentária.</p>
+                        <p class="mb-4">O SECRETÁRIO DE ESTADO DA FAZENDA, no uso das atribuições que lhes conferem o Decreto nº ________/2025 e demais normas aplicáveis,</p>
+                        <h2 class="text-2xl">RESOLVE:</h2>
+                        <h2 class="text-2xl">CAPÍTULO I</h2>
+                        <h3 class="text-xl">DAS DISPOSIÇÕES GERAIS</h3>
+                        <p class="mb-4">Art. 1º Esta Resolução cria o Ranking de Competitividade de Gestão na Execução Orçamentária e estabelece o índice de Gestão na Execução Orçamentária, composto por indicadores para acompanhamento, monitoramento e avaliação da execução orçamentária das Unidades Orçamentárias do Poder Executivo do Estado do Paraná.</p>
+                        <p class="mb-4">Parágrafo único: Aplicam-se as disposições desta Resolução a todas as Unidades Orçamentárias integrantes do orçamento fiscal.</p>
+                        <p class="mb-4">Art. 2º São objetivos desta Resolução:</p>
+                        <ul class="list-disc list-inside mb-4">
+                            <li>I – Ampliar a efetividade da execução da Lei Orçamentária Anual;</li>
+                            <li>II – Promover a correta gestão dos recursos públicos, alinhada às prioridades governamentais;</li>
+                            <li>III – Incentivar o cumprimento dos compromissos assumidos no Plano Plurianual e nas metas fiscais estabelecidas na Lei de Diretrizes Orçamentárias;</li>
+                            <li>IV – Estimular práticas de gestão orçamentária responsável, eficiente e transparente.</li>
+                        </ul>
+                        <p class="mb-4">Art. 3º Os resultados obtidos a partir dos indicadores elencados nesta Resolução serão utilizados para avaliar a eficiência das Unidades Orçamentárias na execução do orçamento, constituindo-se em instrumento de aferição da qualidade da gestão orçamentária.</p>
+                        <p class="mb-4">Parágrafo único. Os indicadores instituídos por esta Resolução serão compostos por métricas quantitativas e qualitativas, visando aferir o desempenho da execução orçamentária das Unidades Orçamentárias.</p>
+                        <p class="mb-4">Art. 4° Os resultados parciais e as posições obtidas no resultado anual, apurados nos termos desta Resolução, serão subsídios para a Secretaria de Estado da Fazenda e para a Casa Civil na análise e deliberação dos pedidos de alterações orçamentárias apresentados pelos órgãos e entidades da administração pública estadual.</p>
+                        <p class="mb-4">Parágrafo único. As Unidades Orçamentárias que estiverem entre as duas últimas colocações de cada agrupamento, conforme classificação prevista nesta Resolução, deverão apresentar, previamente, medidas de melhoria na gestão orçamentária para que suas solicitações sejam analisadas.</p>
+                        <h2 class="text-2xl">CAPÍTULO II</h2>
+                        <h3 class="text-xl">DO RANKING DE COMPETETITIVIDADE</h3>
+                        <h3 class="text-xl">Seção I</h3>
+                        <h3 class="text-xl">Dos agrupamentos</h3>
+                        <p class="mb-4">Art. 5º As unidades serão avaliadas conforme agrupamentos, que observará o porte do orçamento alocado e vinculação Administrativa, sendo:</p>
+                        <ul class="list-disc list-inside mb-4">
+                            <li>I – Grupo I – Grande Porte: Unidades com orçamento anual superior a R$ [valor de referência];</li>
+                            <li>II – Grupo II – Médio Porte: Unidades com orçamento anual entre R$ [valor mínimo] e R$ [máximo];</li>
+                            <li>III – Grupo III – Pequeno Porte: Unidades com orçamento anual inferior a R$ [valor de referência];</li>
+                            <li>IV – Grupo IV - Administração Indireta Dependente de recursos do Tesouro Estadual.</li>
+                        </ul>
+                        <p class="mb-4">§1º A relação das Unidades Orçamentárias integrantes de cada grupo constará de Anexo desta Resolução, atualizado, em caso de necessidade, pela Diretoria de Orçamento Estadual.</p>
+                        <p class="mb-4">§2º Os parâmetros de avaliação poderão ser ajustados de acordo com as características de cada grupo, mediante ato próprio da Secretaria de Estado da Fazenda.</p>
+                        <h3 class="text-xl">Seção II</h3>
+                        <h3 class="text-xl">Dos Indicadores</h3>
+                        <p class="mb-4">Art. 6º Os indicadores estão organizados em quatro eixos de análise, agrupados e classificados em:</p>
+                        <ul class="list-disc list-inside mb-4">
+                            <li>I – Eixo de execução orçamentária:</li>
+                            <ul class="list-circle list-inside ml-4">
+                                <li>a) Empenho sobre Dotação Atualizada;</li>
+                                <li>b) Liquidação sobre Dotação Atualizada;</li>
+                                <li>c) Liquidação sobre Empenhos.</li>
+                            </ul>
+                            <li>II - Eixo de Créditos Adicionais</li>
+                            <ul class="list-circle list-inside ml-4">
+                                <li>a) Expansão Orçamentária;</li>
+                                <li>b) Execução do Superávit Concedido;</li>
+                                <li>c) Evitabilidade na Liberação de Créditos com Superávit;</li>
+                            </ul>
+                            <li>III - Eixo de Passivos de Exercícios anteriores</li>
+                            <ul class="list-circle list-inside ml-4">
+                                <li>a) Inscrição em Restos a Pagar;</li>
+                                <li>b) Cancelamento de Restos a Pagar;</li>
+                                <li>c) Pagamento dos Restos a Pagar;</li>
+                                <li>d) Impacto de Despesas de Exercícios Anteriores;</li>
+                            </ul>
+                            <li>IV – Eixo de Sustentabilidade Fiscal e Estratégica</li>
+                            <ul class="list-circle list-inside ml-4">
+                                <li>a) Pressão sobre Tesouro (Fontes Substituídas);</li>
+                                <li>b) Conformidade com o LME Finalístico;</li>
+                                <li>c) Remanejamento Interno Sem Acréscimo orçamentário;</li>
+                                <li>d) Execução Estratégica de Recursos Próprios e Vinculados;</li>
+                                <li>e) Independência Financeira;</li>
+                            </ul>
+                        </ul>
+                        <p class="mb-4">§2º As fórmulas de cálculo, critérios de apuração, metas e parâmetros de excelência serão definidos em normas complementares da Diretoria de Orçamento Estadual.</p>
+                        <p class="mb-4">§3º As notas dos indicadores serão graduadas níveis, pontuando de forma proporcional aos resultados.</p>
+                        <h3 class="text-xl">SEÇÃO III DA METODOLOGIA DE CÁLCULO DA PONTUAÇÃO</h3>
+                        <p class="mb-4">Art. 7º A apuração da pontuação dos órgãos e entidades no Ranking de Competitividade observará metodologia que considera o desempenho em indicadores agrupados por eixos temáticos, avaliados bimestralmente.</p>
+                        <p class="mb-4">Art. 8º Cada indicador terá pontuação variável de zero a cinco pontos, atribuída conforme o desempenho obtido pela Unidade Orçamentária no período de apuração.</p>
+                        <p class="mb-4">Art. 9º. Os eixos temáticos possuirão pontuação máxima de vinte e cinco pontos, calculada pela soma das notas dos respectivos indicadores das unidades orçamentárias.</p>
+                        <p class="mb-4">Art. 10. A nota bimestral, que comporá a pontuação final, será expressa na escala de 0 (zero) a 100 (cem) pontos, definida pela soma dos resultados dos Eixos Temáticos obtidos pelos órgãos.</p>
+                        <p class="mb-4">Art. 11. A pontuação final de cada órgão ou entidade será expressa na escala de 0 (zero) a 100 (cem) pontos, apurada pela média ponderada dos eixos ao longo dos seis bimestres do exercício, observados os seguintes pesos:</p>
+                        <ul class="list-disc list-inside mb-4">
+                            <li>I – primeiro e sexto bimestres: fator de ponderação 1,0;</li>
+                            <li>II – segundo e terceiro bimestres: fator de ponderação 1,5;</li>
+                            <li>III – quarto e quinto bimestres: fator de ponderação 2,5.</li>
+                        </ul>
+                        <p class="mb-4">Art. 12. A nota final atribuída no Ranking de Competitividade poderá ser objeto de recurso, por iniciativa da unidade interessada, mediante apresentação de justificativa fundamentada em critérios objetivos e devidamente ratificada pelo respectivo Ordenador de Despesa.</p>
+                        <p class="mb-4">§ 1º O recurso deverá ser protocolado em até 5 (cinco) dias uteis da divulgação do resultado preliminar, acompanhado dos documentos que comprovem a divergência apontada.</p>
+                        <p class="mb-4">§ 2º Caberá à Secretaria de Estado da Fazenda analisar o mérito do recurso, podendo deferi-lo total ou parcialmente, com a devida retificação da pontuação, caso comprovada a impropriedade na apuração inicial.</p>
+                        <h3 class="text-xl">Seção IV</h3>
+                        <h3 class="text-xl">DA DIVULGAÇÃO DOS RESULTADOS</h3>
+                        <p class="mb-4">Art. 13. A Secretaria de Estado da Fazenda, visando dar ampla transparência dos resultados, disponibilizará painel de acompanhamento no portal da Secretária, que será atualizado mensalmente.</p>
+                        <p class="mb-4">Parágrafo único: Para fins de acompanhamento, a nota dos órgãos será classificada nos seguintes níveis de desempenho:</p>
+                        <ul class="list-disc list-inside mb-4">
+                            <li>I – Superior: representa desempenho ou resultados de altíssima qualidade, superando significativamente as expectativas;</li>
+                            <li>II – Suficiente: indica um desempenho sólido, atendendo às expectativas com consistência e qualidade acima da média;</li>
+                            <li>III – Satisfatório com Riscos: demonstra atendimento essencial às exigências, embora apresente fragilidades ou inconsistências que demandam acompanhamento e ajustes;</li>
+                            <li>IV – Crítico: denota desempenho significativamente abaixo do esperado, exigindo atenção imediata para correções ou ações de melhoria.</li>
+                        </ul>
+                        <p class="mb-4">Art. 14. Para fins de apuração do resultado do Ranking de Competitividade de Gestão na Execução Orçamentária, será considerado CAMPEÃO/VENCEDOR/TOPZERA o órgão que obtiver a maior nota final ao final do exercício financeira, em cada agrupamento definido nos termos do art. 5º e do Anexo desta Resolução.</p>
+                        <p class="mb-4">§1º Serão automaticamente desclassificados do resultado anual os órgãos que possuírem Unidades Orçamentárias entre as duas pioras colocações do grupo.</p>
+                        <p class="mb-4">§2º Durante a execução do exercício, a medição e o acompanhamento dos resultados serão realizados individualmente por Unidade Orçamentária.</p>
+                        <p class="mb-4">Art. 15. Quadrimestralmente, a Diretoria de Orçamento Estadual apresentará ao Comitê de Governança Fiscal o Relatório Resumido de Acompanhando dos Indicadores.</p>
+                        <p class="mb-4">Art. 16. Anualmente, em conjunto com o resultado, a Diretoria de Orçamento Estadual publicará o Relatório Final do Ranking de Competitividade de Gestão na Execução Orçamentária.</p>
+                        <h3 class="text-xl">Seção IV</h3>
+                        <h3 class="text-xl">DA PREMIAÇÃO E RECONHECIMENTO</h3>
+                        <p class="mb-4">Art. 17. A Secretaria de Estado da Fazenda instituirá mecanismos de reconhecimento institucional para as Unidades Orçamentárias que atingirem ou superarem os parâmetros de excelência estabelecidos nos indicadores.</p>
+                        <p class="mb-4">§1º O reconhecimento se materializar por meio de:</p>
+                        <ul class="list-disc list-inside mb-4">
+                            <li>I – Certificados de desempenho;</li>
+                            <li>II – Divulgação pública dos resultados;</li>
+                            <li>III – Preferência em alocação de cotas orçamentárias adicionais, observado o equilíbrio fiscal.</li>
+                        </ul>
+                        <p class="mb-4">§2º A forma e os critérios de premiação serão disciplinados em ato próprio da Secretaria de Estado da Fazenda.</p>
+                        <p class="mb-4">§3º Será premiado o primeiro colocado de cada grupo descrito no art. 10 dessa resolução.</p>
+                        <p class="mb-4">Art. 18. A Secretaria de Estado da Fazenda, em conjunto com a Escola Fazendária, instituirá capacitação para os servidores, com presença obrigatória para os núcleos fazendários setoriais que estiverem com o desempenho classificado como ruim.</p>
+                        <h2 class="text-2xl">CAPÍTULO III</h2>
+                        <h3 class="text-xl">DAS COMPETÊNCIAS</h3>
+                        <p class="mb-4">Art. 19. Compete ao Núcleo Fazendário Setorial – NFS:</p>
+                        <ul class="list-disc list-inside mb-4">
+                            <li>I – Acompanhar a execução orçamentária de sua Unidade Orçamentária;</li>
+                            <li>II – Assessorar o Ordenador de Despesas no cumprimento dos indicadores;</li>
+                            <li>III – Propor medidas corretivas para o atingimento das metas.</li>
+                        </ul>
+                        <p class="mb-4">Art. 20. Compete ao Ordenador de Despesas:</p>
+                        <ul class="list-disc list-inside mb-4">
+                            <li>I – Assegurar a correta execução do orçamento, em conformidade com as normas vigentes;</li>
+                            <li>II – Atuar para o cumprimento dos indicadores estabelecidos;</li>
+                            <li>III – Responsabilizar-se pela gestão fiscal eficiente no âmbito de sua Unidade.</li>
+                        </ul>
+                        <p class="mb-4">Art. 21. Compete à Diretoria de Orçamento Estadual – DOE:</p>
+                        <ul class="list-disc list-inside mb-4">
+                            <li>I – Definir os parâmetros de mensuração dos indicadores;</li>
+                            <li>II – Monitorar, consolidar e divulgar os resultados;</li>
+                            <li>III – Propor ações corretivas e orientações;</li>
+                            <li>IV – Promover publicação anual de relatórios.</li>
+                        </ul>
+                        <h2 class="text-2xl">CAPÍTULO IV</h2>
+                        <h3 class="text-xl">DAS DISPOSIÇÕES FINAIS</h3>
+                        <p class="mb-4">Art. 22. A Diretoria de Orçamento Estadual editará normas complementares necessárias à execução desta Resolução, especialmente quanto à fórmula de cálculo, parâmetros e pesos dos indicadores.</p>
+                        <p class="mb-4">Art. 23. Esta Resolução entra em vigor na data de sua publicação.</p>
+                        <p class="mb-4">Curitiba, XX de xxx de 2025</p>
+                        <p class="mb-4">Norberto Anacleto Ortigara</p>
+                        <p class="mb-4">Secretário de Estado da Fazenda</p>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="bg-gov-blue text-white mt-16">
+                <div class="container mx-auto px-6 py-8 text-center">
+                    <p class="font-bold text-lg">Um guia rápido para a Resolução do Ranking de Execução Orçamentária.</p>
+                    <p class="mt-2 text-sm opacity-80">Fonte: Resolução Nº XX/2025 - SEFA. Dados resumidos para fins ilustrativos.</p>
+                </div>
+            </footer>
+        </div>
+
+    </div>
+
+    <script>
+        // Data para o Painel de Resultados
+        const appData = {
+            overview: {
+                what_is_title: "O que é o Ranking?",
+                what_is_description: "O Ranking de Execução Orçamentária é uma ferramenta técnica desenvolvida pela Secretaria da Fazenda do Paraná para monitorar, avaliar e incentivar a eficiência na gestão do orçamento público. Ele promove a comparabilidade e a responsabilidade entre as diversas unidades orçamentárias do estado, fornecendo uma base de dados confiável para aprimorar a qualidade do gasto e fortalecer as políticas públicas.",
+                process: [
+                    { icon: '📊', title: '1. Coleta de Dados', description: 'Extração de dados financeiros brutos.' },
+                    { icon: '🧮', title: '2. Cálculo de Indicadores', description: 'Aplicação das 15 fórmulas de desempenho.' },
+                    { icon: '⚖️', title: '3. Ponderação', description: 'Atribuição de pesos estratégicos.' },
+                    { icon: '🏆', title: '4. Geração do Ranking', description: 'Classificação final das unidades.' }
+                ]
+            },
+            ranking: {
+                header_description: "Fortalecendo a transparência e a eficiência na aplicação dos recursos públicos através de uma análise de dados robusta e objetiva.",
+                cards: [
+                    { value: '15', label: 'Indicadores-Chave', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200' },
+                    { value: '4', label: 'Eixos de Análise', color: 'text-green-600', bg: 'bg-green-50', border: 'border-green-200' },
+                    { value: '100%', label: 'Foco em Melhoria Contínua', color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-indigo-200' }
+                ],
+                units: [
+                    { id: 'SEAP', name: 'SEAP', group: 'Grupo 1', finalScore: 94 },
+                    { id: 'IPEM', name: 'IPEM', group: 'Indiretas', finalScore: 88 },
+                    { id: 'CEPR', name: 'CEPR', group: 'Indiretas', finalScore: 87 },
+                    { id: 'AGE', name: 'AGE', group: 'Grupo 1', finalScore: 85 },
+                    { id: 'SEDEST', name: 'SEDEST', group: 'Grupo 2', finalScore: 85 },
+                    { id: 'PGE', name: 'PGE', group: 'Grupo 2', finalScore: 84 },
+                    { id: 'IPARDES', name: 'IPARDES', group: 'Indiretas', finalScore: 84 },
+                    { id: 'SEFA', name: 'SEFA', group: 'Grupo 1', finalScore: 81 },
+                    { id: 'CC', name: 'CC', group: 'Grupo 1', finalScore: 81 },
+                    { id: 'SEED', name: 'SEED', group: 'Grupo 1', finalScore: 80 },
+                ]
+            },
+            metodologia: {
+                eixo1: { title: "Eixo 1: Execução", description: "Avalia a eficiência na utilização dos recursos, desde o planejamento até a liquidação das despesas.", baseColor: "#003366", data: [ { name: '1.1 Indicador de Empenho sobre Dotação Atualizada', value: 9 }, { name: '1.2 Indicador de Liquidação sobre Dotação Atualizada', value: 7 }, { name: '1.3 Indicador de Liquidação sobre Empenhos', value: 9 } ] },
+                eixo2: { title: "Eixo 2: Créditos Adicionais", description: "Analisa a precisão do planejamento orçamentário e a gestão de ajustes e superávits.", baseColor: "#009933", data: [ { name: '2.1 Indicador de Expansão Orçamentária', value: 6 }, { name: '2.2 Indicador de Execução do Superávit Concedido', value: 6 }, { name: '2.3 Indicador de Evitabilidade na Liberação de Créditos com Superávit', value: 7 }, { name: '2.4 Indicador de alterações Internas Sem Acréscimos em LOA', value: 6 } ] },
+                eixo3: { title: "Eixo 3: Passivos de Exercícios anteriores", description: "Foca na gestão de compromissos de exercícios financeiros anteriores.", baseColor: "#7c3aed", data: [ { name: '3.1 Indicador de Inscrição em Restos a Pagar', value: 7 }, { name: '3.2 Indicador de Cancelamento de Restos a Pagar', value: 6 }, { name: '3.3 Indicador de Pagamento dos Restos a Pagar', value: 6 }, { name: '3.4 Indicador de Impacto de Despesas de Exercícios Anteriores', value: 6 } ] },
+                eixo4: { title: "Eixo 4: Sustentabilidade Fiscal e Estratégica", description: "Mede a autonomia financeira da unidade e o uso estratégico de recursos.", baseColor: "#d97706", data: [ { name: '4.1 Indicador de Pressão sobre Tesouro (Fontes Substituídas)', value: 7 }, { name: '4.2 Indicador de Foco em Ações Finalísticas', value: 6 }, { name: '4.4 Indicador de Execução Estratégica de Recursos Próprios e Vinculados', value: 6 }, { name: '4.5 Indicador de Independência Financeira', value: 6 } ] }
+            },
+            indicatorLabels: ['Empenho/Dotação', 'Liq./Dotação', 'Liq./Empenhos', 'Expansão Orç.', 'Exec. Superávit', 'Evitabilidade Créd.', 'Inscrição RP', 'Cancel. RP', 'Pag. RP', 'Impacto DEA', 'Pressão Tesouro', 'Conf. LME', 'Remanejamento', 'Exec. Rec. Próprios']
+        };
+
+        let currentFilter = 'todos';
+        let radarChart = null;
+
+        function generateShades(hex, count) {
+            const shades = [];
+            let r = parseInt(hex.slice(1, 3), 16);
+            let g = parseInt(hex.slice(3, 5), 16);
+            let b = parseInt(hex.slice(5, 7), 16);
+            for (let i = 0; i < count; i++) {
+                const factor = i * (1 / (count * 1.5));
+                const newR = Math.floor(Math.max(0, r * (1 - factor)));
+                const newG = Math.floor(Math.max(0, g * (1 - factor)));
+                const newB = Math.floor(Math.max(0, b * (1 - factor)));
+                shades.push(`#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`);
+            }
+            return shades;
+        }
+
+        // --- Funções de Renderização do Painel de Resultados ---
+        function renderOverview(container) {
+            const overviewData = appData.overview;
+            container.innerHTML = `
+                <section class="animate-fade-in">
+                    <div class="text-center">
+                        <h2 class="text-3xl font-bold text-gov-blue">${overviewData.what_is_title}</h2>
+                        <p class="mt-4 max-w-4xl mx-auto text-gray-600 text-lg">${overviewData.what_is_description}</p>
+                        <div class="mt-8 text-center">
+                            <button onclick="showMainPage('resolucao-page')" class="inline-flex items-center gap-2 bg-white text-gov-blue font-semibold py-3 px-6 rounded-lg border-2 border-gray-300 hover:bg-gray-100 hover:border-gov-blue transition-all duration-300 shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                                Consultar Resolução na Íntegra
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch max-w-6xl mx-auto">
+                        ${overviewData.process.map((item, index) => `
+                            <div class="flex items-center">
+                                <div class="text-center p-6 bg-white rounded-lg border border-gray-200 w-full h-full flex flex-col justify-center shadow-sm hover:shadow-xl transition-shadow duration-300">
+                                    <div class="text-5xl mb-4">${item.icon}</div>
+                                    <h3 class="font-bold text-gov-blue text-lg">${item.title}</h3>
+                                    <p class="text-sm text-gray-500 mt-1">${item.description}</p>
+                                </div>
+                                ${index < 3 ? `<div class="hidden lg:block text-4xl text-gray-300 mx-4 font-light">›</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderRanking(container) {
+            const rankingData = appData.ranking;
+            container.innerHTML = `
+                <section class="animate-fade-in">
+                    <div class="text-center">
+                            <h2 class="text-3xl font-bold text-gov-blue">Dashboard de Competitividade</h2>
+                            <p class="mt-4 max-w-3xl mx-auto text-gray-600">${rankingData.header_description}</p>
+                    </div>
+                    <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                        ${rankingData.cards.map(card => `
+                            <div class="${card.bg} border ${card.border} text-center p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                                <p class="text-5xl font-bold ${card.color}">${card.value}</p>
+                                <p class="text-gray-700 font-medium mt-2">${card.label}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-12 bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                        <div class="flex flex-col lg:flex-row gap-8">
+                            <div class="w-full lg:w-2/5">
+                                <h3 class="text-xl font-bold mb-4 text-gov-blue">Classificação Geral</h3>
+                                <div class="flex flex-wrap gap-2 mb-4" id="filter-buttons">
+                                    <button data-group="todos" class="filter-btn bg-gov-blue text-white py-2 px-4 rounded-md text-sm font-semibold">Todos</button>
+                                    <button data-group="Grupo 1" class="filter-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-md text-sm font-semibold">Grupo 1</button>
+                                    <button data-group="Grupo 2" class="filter-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-md text-sm font-semibold">Grupo 2</button>
+                                    <button data-group="Indiretas" class="filter-btn bg-gray-200 text-gray-700 py-2 px-4 rounded-md text-sm font-semibold">Indiretas</button>
+                                </div>
+                                <div class="overflow-y-auto h-96 pr-2">
+                                    <table class="w-full text-left text-sm">
+                                        <thead class="sticky top-0 bg-gray-100 z-10"><tr><th class="p-3 font-semibold">#</th><th class="p-3 font-semibold">Unidade</th><th class="p-3 text-right font-semibold">Nota</th></tr></thead>
+                                        <tbody id="ranking-table-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="w-full lg:w-3/5">
+                                <div id="detail-view" class="bg-gray-100 p-6 rounded-lg h-full">
+                                    <div id="placeholder" class="flex flex-col items-center justify-center h-full text-center text-gray-500">
+                                        <svg class="w-16 h-16 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0 0 20.25 18V5.25A2.25 2.25 0 0 0 18 3H6A2.25 2.25 0 0 0 3.75 5.25v12.75A2.25 2.25 0 0 0 6 20.25Z" /></svg>
+                                        <h4 class="text-lg font-bold text-gray-700">Detalhes da Unidade</h4>
+                                        <p>Selecione uma unidade na tabela para ver seu desempenho.</p>
+                                    </div>
+                                    <div id="unit-details" class="hidden">
+                                        <h4 id="unit-name" class="text-2xl font-bold mb-1 text-gov-blue"></h4>
+                                        <p id="unit-group" class="text-sm text-gray-500 mb-4"></p>
+                                        <div class="radar-chart-container mx-auto"><canvas id="indicatorChart"></canvas></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+            renderRankingTable();
+            setupRankingInteractions();
+        }
+
+        function renderMetodologia(container) {
+            container.innerHTML = `
+                <section class="animate-fade-in">
+                    <div class="text-center mb-12">
+                            <h2 class="text-3xl font-bold text-gov-blue">Detalhamento da Metodologia</h2>
+                            <p class="mt-4 max-w-3xl mx-auto text-gray-600">Cada eixo contribui com até 25 pontos para a nota final. Veja abaixo a composição de cada um.</p>
+                    </div>
+                    <div class="space-y-16">
+                        ${Object.keys(appData.metodologia).map(key => renderEixo(appData.metodologia[key])).join('')}
+                    </div>
+                </section>
+            `;
+            setTimeout(() => {
+                Object.keys(appData.metodologia).forEach((key, index) => {
+                    renderDonutChart(`donut-chart-${key}`, appData.metodologia[key]);
+                });
+            }, 0);
+        }
+        
+        function renderEixo(eixoData) {
+            const totalPoints = eixoData.data.reduce((sum, item) => sum + item.value, 0);
+            const colors = generateShades(eixoData.baseColor, eixoData.data.length);
+            const eixoId = eixoData.title.split(':')[0].replace(' ', '').toLowerCase();
+
+            return `
+                <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-200">
+                    <div class="text-center mb-10">
+                        <h3 class="text-2xl font-bold mb-2 pb-3 inline-block" style="color: ${eixoData.baseColor}; border-bottom: 4px solid ${eixoData.baseColor};">${eixoData.title}</h3>
+                        <p class="text-base text-gray-700 max-w-3xl mx-auto mt-3">${eixoData.description}</p>
+                    </div>
+                    <div class="flex flex-col lg:flex-row lg:space-x-8 items-center">
+                        <div class="w-full lg:w-1/3 flex flex-col items-center mb-8 lg:mb-0">
+                            <div id="donut-chart-${eixoId}" class="dashboard-chart-container"></div>
+                            <div class="flex flex-col items-start space-y-2 mt-4 text-sm w-full max-w-xs">
+                                ${eixoData.data.map((slice, index) => `
+                                    <div class="flex items-center w-full">
+                                        <div class="w-3 h-3 rounded-full mr-3" style="background-color: ${colors[index]}"></div>
+                                        <span class="text-gray-700">${slice.name.substring(slice.name.indexOf(' ') + 1)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="w-full lg:w-2/3">
+                            <h4 class="text-lg font-bold mb-4" style="color: ${eixoData.baseColor}">Total de Pontos: ${totalPoints},0</h4>
+                            <ul class="space-y-4">
+                                ${eixoData.data.map(item => `
+                                    <li class="bg-gray-50 p-4 rounded-lg shadow-sm flex justify-between items-center" style="border-left: 4px solid ${eixoData.baseColor}">
+                                        <span class="font-medium text-gray-800 text-sm md:text-base">${item.name}</span>
+                                        <span class="font-bold text-base" style="color: ${eixoData.baseColor}">${item.value},0 Pts</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderDonutChart(containerId, eixoData) {
+            const chartContainer = document.getElementById(containerId);
+            if (!chartContainer) return;
+
+            const labels = eixoData.data.map(item => item.name);
+            const values = eixoData.data.map(item => item.value);
+            const colors = generateShades(eixoData.baseColor, values.length);
+
+            chartContainer.innerHTML = '<canvas></canvas>';
+            const ctx = chartContainer.querySelector('canvas').getContext('2d');
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{ data: values, backgroundColor: colors, borderColor: '#ffffff', borderWidth: 3, hoverOffset: 4 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '70%',
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.label}: ${c.raw} pts` } } }
+                }
+            });
+        }
+        
+        function renderRankingTable() {
+            const tableBody = document.getElementById('ranking-table-body');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+            const filteredData = appData.ranking.units
+                .filter(item => currentFilter === 'todos' || item.group === currentFilter)
+                .sort((a, b) => b.finalScore - a.finalScore);
+            filteredData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-blue-50 cursor-pointer border-b border-gray-200';
+                row.dataset.id = item.id;
+                row.innerHTML = `<td class="p-3 font-medium text-gray-600">${index + 1}</td><td class="p-3 text-gray-800 font-semibold">${item.name}</td><td class="p-3 text-right font-bold text-gov-blue">${item.finalScore}</td>`;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function setupRankingInteractions() {
+            document.getElementById('filter-buttons')?.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    currentFilter = e.target.dataset.group;
+                    document.querySelectorAll('#filter-buttons button').forEach(btn => {
+                        btn.classList.remove('bg-gov-blue', 'text-white');
+                        btn.classList.add('bg-gray-200', 'text-gray-700');
+                    });
+                    e.target.classList.add('bg-gov-blue', 'text-white');
+                    e.target.classList.remove('bg-gray-200', 'text-gray-700');
+                    renderRankingTable();
+                }
+            });
+
+            document.getElementById('ranking-table-body')?.addEventListener('click', (e) => {
+                const row = e.target.closest('tr');
+                if (row) {
+                    const unitId = row.dataset.id;
+                    showUnitDetails(unitId);
+                    document.querySelectorAll('#ranking-table-body tr').forEach(r => r.classList.remove('bg-blue-100'));
+                    row.classList.add('bg-blue-100');
+                }
+            });
+        }
+        
+        function showUnitDetails(unitId) {
+            const unitData = appData.ranking.units.find(u => u.id === unitId);
+            if (!unitData) return;
+            document.getElementById('placeholder').classList.add('hidden');
+            document.getElementById('unit-details').classList.remove('hidden');
+            document.getElementById('unit-name').textContent = unitData.name;
+            document.getElementById('unit-group').textContent = unitData.group;
+            const ctx = document.getElementById('indicatorChart').getContext('2d');
+            if (radarChart) radarChart.destroy();
+            const mockScores = Array(14).fill(0).map(() => (Math.random() * 8 + 2).toFixed(1));
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: appData.indicatorLabels,
+                    datasets: [{
+                        label: 'Pontuação por Indicador',
+                        data: mockScores,
+                        backgroundColor: 'rgba(0, 51, 102, 0.2)',
+                        borderColor: 'rgba(0, 51, 102, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(0, 51, 102, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(0, 51, 102, 1)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: { r: { suggestedMin: 0, suggestedMax: 10, pointLabels: { font: { size: 9 } }, grid: { color: 'rgba(0,0,0,0.1)' }, angleLines: { color: 'rgba(0,0,0,0.1)' } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // --- Funções de Navegação entre Páginas Principais ---
+        function showMainPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => page.classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+
+            // Re-render content for specific pages when shown
+            if (pageId === 'dashboard-page') {
+                const dashboardContentContainer = document.getElementById('dashboard-content-container');
+                // Ensure the initial tab of the dashboard is rendered when dashboard page is shown
+                const initialDashboardTab = document.querySelector('#dashboard-tabs-container .dashboard-tab-button[data-tab-id="overview"]');
+                if (initialDashboardTab) {
+                    initialDashboardTab.classList.add('active');
+                    renderOverview(dashboardContentContainer);
+                }
+                // Also re-render ranking details if a unit was selected previously
+                if (radarChart) {
+                    // This is a hack to re-render the chart if the page was hidden and shown again
+                    // In a real app, you might have a more robust state management
+                    const currentUnitId = document.getElementById('unit-name')?.dataset?.unitId;
+                    if (currentUnitId) showUnitDetails(currentUnitId);
+                }
+            } else if (pageId === 'resolucao-page') {
+                // Ensure the initial tab of the resolution infographic is rendered
+                const initialResTab = document.querySelector('#resolucao-page #res-tabInfografico');
+                if (initialResTab) {
+                    initialResTab.classList.add('active');
+                    document.getElementById('res-contentInfografico').classList.add('active');
+                    document.getElementById('res-contentResolucao').classList.remove('active');
+                }
+            }
+        }
+
+        // --- Funções de Inicialização ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Show the intro page initially
+            showMainPage('intro-page');
+
+            // Setup dashboard tabs
+            document.querySelectorAll('#dashboard-tabs-container .dashboard-tab-button').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const tabId = event.currentTarget.getAttribute('data-tab-id');
+                    document.querySelectorAll('#dashboard-tabs-container .dashboard-tab-button').forEach(btn => btn.classList.remove('active'));
+                    event.currentTarget.classList.add('active');
+                    const contentContainer = document.getElementById('dashboard-content-container');
+                    if (tabId === 'overview') renderOverview(contentContainer);
+                    else if (tabId === 'ranking') renderRanking(contentContainer);
+                    else if (tabId === 'metodologia') renderMetodologia(contentContainer);
+                });
+            });
+
+            // Setup resolution infographic tabs
+            const resTabInfografico = document.getElementById('res-tabInfografico');
+            const resTabResolucao = document.getElementById('res-tabResolucao');
+            const resContentInfografico = document.getElementById('res-contentInfografico');
+            const resContentResolucao = document.getElementById('res-contentResolucao');
+            const consultarResolucaoBtn = document.getElementById('consultarResolucaoBtn');
+
+            function showResTab(tabId) {
+                resTabInfografico.classList.remove('active');
+                resTabResolucao.classList.remove('active');
+                resContentInfografico.classList.remove('active');
+                resContentResolucao.classList.remove('active');
+
+                if (tabId === 'infografico') {
+                    resTabInfografico.classList.add('active');
+                    resContentInfografico.classList.add('active');
+                } else if (tabId === 'resolucao') {
+                    resTabResolucao.classList.add('active');
+                    resContentResolucao.classList.add('active');
+                }
+            }
+
+            if (resTabInfografico) resTabInfografico.addEventListener('click', () => showResTab('infografico'));
+            if (resTabResolucao) resTabResolucao.addEventListener('click', () => showResTab('resolucao'));
+            if (consultarResolucaoBtn) consultarResolucaoBtn.addEventListener('click', () => showResTab('resolucao'));
+        });
+    </script>
+</body>
+</html>
